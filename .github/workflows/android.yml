@@ -1,0 +1,42 @@
+name: Build MARUF SOUND APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "MarufSound-Android.zip2.zip"
+      - ".github/workflows/android.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: Extract Android project
+        run: |
+          unzip -q "MarufSound-Android.zip2.zip" -d extracted
+          test -f "extracted/MarufSound/settings.gradle"
+          test -f "extracted/MarufSound/app/build.gradle"
+
+      - name: Build debug APK
+        run: gradle -p extracted/MarufSound --no-daemon assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MARUF-SOUND-debug-APK
+          path: extracted/MarufSound/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
